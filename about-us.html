@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>About Us - FAST X</title>
+  <link rel="stylesheet" href="style-about.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    /* AVATAR CARDS — no photos, pure initial style */
+    .team-avatar {
+      width: 90px; height: 90px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.8rem; font-weight: 900; letter-spacing: -1px;
+      margin: 0 auto 18px; position: relative;
+      transition: all 0.4s ease;
+    }
+    .team-card:hover .team-avatar { transform: scale(1.1); }
+    .av-1 { background: linear-gradient(135deg, #ff6b00, #ff9500); color: #000; }
+    .av-2 { background: linear-gradient(135deg, #6a0dad, #9b59b6); color: #fff; }
+    .av-3 { background: linear-gradient(135deg, #c0392b, #e74c3c); color: #fff; }
+    .av-4 { background: linear-gradient(135deg, #1abc9c, #2ecc71); color: #000; }
+    .av-5 { background: linear-gradient(135deg, #2980b9, #3498db); color: #fff; }
+    .team-avatar::after {
+      content: ''; position: absolute; inset: -4px;
+      border-radius: 50%; border: 2px solid transparent;
+      background: inherit; background-clip: border-box;
+      opacity: 0.3;
+    }
+    /* override old team-img styles */
+    .team-img { overflow: visible; height: auto; }
+    .team-card { padding-top: 24px; }
+    .team-info { padding: 0 16px 20px; }
+
+    /* CART BUTTON in nav */
+    .cart-btn {
+      background: none; border: 1px solid var(--border);
+      color: var(--text); padding: 8px 14px; border-radius: 8px;
+      cursor: pointer; transition: var(--transition);
+      display: flex; align-items: center; gap: 6px;
+      font-size: 0.85rem; font-weight: 600;
+    }
+    .cart-btn:hover { border-color: var(--primary); color: var(--primary); }
+  </style>
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <header id="navbar">
+    <nav>
+      <div class="logo"><i class="fas fa-bolt"></i><span>FAST X</span></div>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="index.html"><i class="fas fa-home"></i> Home</a></li>
+        <li><a href="product.html"><i class="fas fa-car"></i> Products</a></li>
+        <li><a href="about-us.html" class="active"><i class="fas fa-users"></i> About Us</a></li>
+        <li><a href="contact.html"><i class="fas fa-envelope"></i> Contact</a></li>
+      </ul>
+      <div class="nav-right">
+        <a href="index.html" onclick="setTimeout(()=>document.querySelector('.cart-btn')?.click(),300)" class="cart-btn">
+          <i class="fas fa-shopping-cart"></i> Cart
+        </a>
+        <a href="product.html" class="nav-cta">Browse Cars</a>
+        <div class="hamburger" onclick="toggleMenu()"><span></span><span></span><span></span></div>
+      </div>
+    </nav>
+  </header>
+
+  <!-- HERO -->
+  <section id="about-hero">
+    <div class="hero-overlay"></div>
+    <div class="about-hero-content">
+      <span class="section-badge">Since 2005</span>
+      <h1>About <span class="highlight">FAST X</span></h1>
+      <p>Pakistan's most trusted luxury car dealership</p>
+      <div class="hero-stats">
+        <div class="stat"><h3 class="count" data-target="15">0</h3><p>Years Experience</p></div>
+        <div class="stat"><h3 class="count" data-target="5000">0</h3><p>Happy Customers</p></div>
+        <div class="stat"><h3 class="count" data-target="500">0</h3><p>Cars Sold</p></div>
+        <div class="stat"><h3 class="count" data-target="50">0</h3><p>Premium Brands</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- OUR STORY -->
+  <section class="story-section reveal">
+    <div class="story-grid">
+      <div class="story-images">
+        <img src="https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?w=600" alt="Luxury Cars" class="img-main">
+        <img src="https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=400" alt="Sports Car" class="img-secondary">
+      </div>
+      <div class="story-content">
+        <span class="section-badge">Our Story</span>
+        <h2>Two Decades of <span class="highlight">Excellence</span></h2>
+        <p>Founded in 2005, FAST X has been Pakistan's premier destination for luxury and performance vehicles. What started as a small showroom in Lahore has grown into one of the country's most respected automotive brands.</p>
+        <p style="margin-top:16px;">We pride ourselves on providing an unmatched car buying experience — from our handpicked inventory to our transparent pricing and world-class after-sales support.</p>
+        <div class="story-features">
+          <div class="sf"><i class="fas fa-check-circle"></i> 100% Verified Vehicles</div>
+          <div class="sf"><i class="fas fa-check-circle"></i> Transparent Pricing</div>
+          <div class="sf"><i class="fas fa-check-circle"></i> Expert Team</div>
+          <div class="sf"><i class="fas fa-check-circle"></i> After-Sales Support</div>
+        </div>
+        <a href="product.html" class="btn-primary"><i class="fas fa-car"></i> View Our Cars</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- VALUES -->
+  <section class="values-section">
+    <div class="section-header">
+      <span class="section-badge">Our Values</span>
+      <h2>What We <span class="highlight">Stand For</span></h2>
+    </div>
+    <div class="values-grid">
+      <div class="value-card reveal">
+        <div class="value-icon"><i class="fas fa-handshake"></i></div>
+        <h3>Trust</h3>
+        <p>Every transaction is built on transparency and honesty. No hidden fees, no surprises.</p>
+      </div>
+      <div class="value-card reveal">
+        <div class="value-icon"><i class="fas fa-gem"></i></div>
+        <h3>Quality</h3>
+        <p>We only sell vehicles that meet our strict quality standards, thoroughly inspected by experts.</p>
+      </div>
+      <div class="value-card reveal">
+        <div class="value-icon"><i class="fas fa-heart"></i></div>
+        <h3>Passion</h3>
+        <p>Cars are our passion. We share that enthusiasm with every customer who walks through our doors.</p>
+      </div>
+      <div class="value-card reveal">
+        <div class="value-icon"><i class="fas fa-headset"></i></div>
+        <h3>Service</h3>
+        <p>Our relationship doesn't end at the sale. We're here for you every step of the way.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- LIFESTYLE -->
+  <section class="lifestyle-section">
+    <div class="section-header">
+      <span class="section-badge">Lifestyle</span>
+      <h2>We Sell More Than Cars — <span class="highlight">We Sell a Lifestyle</span></h2>
+    </div>
+    <div class="lifestyle-grid">
+      <div class="lifestyle-card reveal">
+        <img src="https://thumbs.dreamstime.com/b/elite-lifestyle-sleek-luxury-airplane-car-pairing-emphasizing-stylish-design-refined-elegance-reflecting-elite-lifestyle-338769458.jpg" alt="Elite Lifestyle">
+        <div class="lifestyle-overlay"><p>Elite Lifestyle</p></div>
+      </div>
+      <div class="lifestyle-card reveal">
+        <img src="https://images.unsplash.com/photo-1544636331-e26879cd4d9b?w=600" alt="Luxury Comfort">
+        <div class="lifestyle-overlay"><p>Luxury &amp; Comfort</p></div>
+      </div>
+      <div class="lifestyle-card reveal">
+        <img src="https://malekcars.com/wp-content/uploads/2022/03/bestune-b70-2022-1-1024x576.jpg" alt="Future Mobility">
+        <div class="lifestyle-overlay"><p>Future Mobility</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TEAM -->
+  <section class="team-section">
+    <div class="section-header">
+      <span class="section-badge">Our Team</span>
+      <h2>Meet the <span class="highlight">Dream Team</span></h2>
+      <p>The passionate people behind FAST X</p>
+    </div>
+    <div class="team-grid">
+
+      <div class="team-card reveal">
+        <div class="team-img">
+          <div class="team-avatar av-1">FF</div>
+        </div>
+        <div class="team-info">
+          <h3>Fatima Faisal</h3>
+          <span>Founder &amp; CEO</span>
+          <div class="team-social">
+            <a href="#"><i class="fab fa-linkedin"></i></a>
+            <a href="#"><i class="fab fa-instagram"></i></a>
+          </div>
+        </div>
+      </div>
+
+      <div class="team-card reveal">
+        <div class="team-img">
+          <div class="team-avatar av-2">MA</div>
+        </div>
+        <div class="team-info">
+          <h3>Muhammad Ashir</h3>
+          <span>Sales Manager</span>
+          <div class="team-social">
+            <a href="#"><i class="fab fa-linkedin"></i></a>
+            <a href="#"><i class="fab fa-instagram"></i></a>
+          </div>
+        </div>
+      </div>
+
+      <div class="team-card reveal">
+        <div class="team-img">
+          <div class="team-avatar av-3">SA</div>
+        </div>
+        <div class="team-info">
+          <h3>Seerat Abbas</h3>
+          <span>Service Head</span>
+          <div class="team-social">
+            <a href="#"><i class="fab fa-linkedin"></i></a>
+            <a href="#"><i class="fab fa-instagram"></i></a>
+          </div>
+        </div>
+      </div>
+
+      <div class="team-card reveal">
+        <div class="team-img">
+          <div class="team-avatar av-4">SA</div>
+        </div>
+        <div class="team-info">
+          <h3>Seemal Atif</h3>
+          <span>Finance Manager</span>
+          <div class="team-social">
+            <a href="#"><i class="fab fa-linkedin"></i></a>
+            <a href="#"><i class="fab fa-instagram"></i></a>
+          </div>
+        </div>
+      </div>
+
+      <div class="team-card reveal">
+        <div class="team-img">
+          <div class="team-avatar av-5">SN</div>
+        </div>
+        <div class="team-info">
+          <h3>Saba Noor</h3>
+          <span>Operations Manager</span>
+          <div class="team-social">
+            <a href="#"><i class="fab fa-linkedin"></i></a>
+            <a href="#"><i class="fab fa-instagram"></i></a>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-bottom">
+      <p>© 2024 FAST X - All Rights Reserved | Made with ❤️ in Pakistan</p>
+    </div>
+  </footer>
+
+  <button id="backToTop" onclick="window.scrollTo({top:0,behavior:'smooth'})"><i class="fas fa-arrow-up"></i></button>
+
+  <script>
+    window.addEventListener('scroll', () => {
+      document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 50);
+      document.getElementById('backToTop').classList.toggle('show', window.scrollY > 300);
+    });
+    function toggleMenu() { document.getElementById('navLinks').classList.toggle('open'); }
+
+    const counts = document.querySelectorAll('.count');
+    const countObserver = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          const target = +e.target.dataset.target;
+          let current = 0; const step = target / 60;
+          const timer = setInterval(() => {
+            current += step;
+            if (current >= target) { e.target.textContent = target + '+'; clearInterval(timer); }
+            else e.target.textContent = Math.floor(current) + '+';
+          }, 30);
+          countObserver.unobserve(e.target);
+        }
+      });
+    });
+    counts.forEach(c => countObserver.observe(c));
+
+    const revealObserver = new IntersectionObserver(entries => {
+      entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+    }, { threshold: 0.1 });
+    document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+  </script>
+</body>
+</html>

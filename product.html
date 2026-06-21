@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Products - FAST X</title>
+  <link rel="stylesheet" href="style-product.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    /* CART BUTTON */
+    .cart-btn {
+      background: none; border: 1px solid var(--border);
+      color: var(--text); padding: 8px 14px; border-radius: 8px;
+      cursor: pointer; transition: var(--transition);
+      display: flex; align-items: center; gap: 6px;
+      font-size: 0.85rem; font-weight: 600; position: relative;
+      text-decoration: none;
+    }
+    .cart-btn:hover { border-color: var(--primary); color: var(--primary); }
+    .cart-count {
+      position: absolute; top: -6px; right: -6px;
+      background: var(--primary); color: white;
+      width: 18px; height: 18px; border-radius: 50%;
+      font-size: 0.65rem; font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    /* CART SIDEBAR */
+    .cart-sidebar {
+      position: fixed; top: 0; right: -420px; width: 400px; height: 100vh;
+      background: var(--dark2); border-left: 1px solid var(--border);
+      z-index: 10001; transition: right 0.4s cubic-bezier(0.4,0,0.2,1);
+      display: flex; flex-direction: column; box-shadow: -20px 0 60px rgba(0,0,0,0.6);
+    }
+    .cart-sidebar.open { right: 0; }
+    .cart-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.7);
+      z-index: 10000; opacity: 0; visibility: hidden; transition: all 0.4s ease;
+      backdrop-filter: blur(4px);
+    }
+    .cart-overlay.open { opacity: 1; visibility: visible; }
+    .cart-header {
+      padding: 24px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .cart-header h3 { font-size: 1.2rem; font-weight: 700; }
+    .cart-header h3 span { color: var(--primary); }
+    .cart-close {
+      background: var(--dark3); border: 1px solid var(--border);
+      color: var(--text); width: 36px; height: 36px; border-radius: 8px;
+      cursor: pointer; font-size: 1rem; display: flex; align-items: center; justify-content: center;
+      transition: var(--transition);
+    }
+    .cart-close:hover { border-color: var(--primary); color: var(--primary); }
+    .cart-items { flex: 1; overflow-y: auto; padding: 20px; }
+    .cart-empty { text-align: center; padding: 60px 20px; color: var(--text-muted); }
+    .cart-empty i { font-size: 3rem; color: var(--border); margin-bottom: 16px; }
+    .cart-item {
+      background: var(--card-bg); border: 1px solid var(--border);
+      border-radius: 12px; padding: 16px; margin-bottom: 14px;
+      display: flex; gap: 14px; align-items: flex-start;
+      animation: slideIn 0.3s ease;
+    }
+    @keyframes slideIn { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: translateX(0); } }
+    .cart-item-img { width: 80px; height: 60px; object-fit: cover; border-radius: 8px; flex-shrink: 0; }
+    .cart-item-info { flex: 1; }
+    .cart-item-info h4 { font-size: 0.9rem; font-weight: 700; margin-bottom: 4px; }
+    .cart-item-price { color: var(--primary); font-size: 0.85rem; font-weight: 700; }
+    .cart-item-qty { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+    .qty-btn {
+      background: var(--dark3); border: 1px solid var(--border);
+      color: var(--text); width: 26px; height: 26px; border-radius: 6px;
+      cursor: pointer; font-size: 0.9rem; display: flex; align-items: center; justify-content: center;
+      transition: var(--transition);
+    }
+    .qty-btn:hover { border-color: var(--primary); color: var(--primary); }
+    .qty-num { font-size: 0.85rem; font-weight: 700; min-width: 16px; text-align: center; }
+    .remove-item {
+      background: none; border: none; color: rgba(255,100,100,0.6);
+      cursor: pointer; font-size: 0.85rem; padding: 4px; transition: var(--transition);
+    }
+    .remove-item:hover { color: #e74c3c; }
+    .cart-footer { padding: 20px; border-top: 1px solid var(--border); }
+    .cart-total { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; font-size: 1rem; font-weight: 700; }
+    .cart-total span:last-child { color: var(--primary); font-size: 1.3rem; }
+    .checkout-btn {
+      width: 100%; background: linear-gradient(135deg, #ff6b00, #ff9500);
+      color: white; border: none; padding: 16px; border-radius: 12px;
+      font-size: 1rem; font-weight: 700; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 8px; transition: var(--transition);
+    }
+    .checkout-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(255,107,0,0.4); }
+    .clear-cart-btn {
+      width: 100%; background: none; border: 1px solid var(--border);
+      color: var(--text-muted); padding: 10px; border-radius: 10px;
+      font-size: 0.85rem; cursor: pointer; margin-top: 10px; transition: var(--transition);
+    }
+    .clear-cart-btn:hover { border-color: #e74c3c; color: #e74c3c; }
+
+    /* ORDER MODAL */
+    .order-modal {
+      display: none; position: fixed; inset: 0;
+      background: rgba(0,0,0,0.9); z-index: 20000;
+      align-items: center; justify-content: center; backdrop-filter: blur(8px);
+    }
+    .order-modal.show { display: flex; }
+    .order-box {
+      background: var(--card-bg); border: 1px solid var(--border);
+      border-radius: 20px; padding: 48px 36px; text-align: center;
+      max-width: 440px; width: 90%; animation: popIn 0.4s cubic-bezier(0.4,0,0.2,1);
+    }
+    @keyframes popIn { from { transform: scale(0.85); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    .order-icon { font-size: 3.5rem; margin-bottom: 20px; display: block; }
+    .order-box h2 { font-size: 1.7rem; font-weight: 900; margin-bottom: 12px; }
+    .order-box p { color: var(--text-muted); line-height: 1.7; margin-bottom: 8px; }
+    .order-box .order-ref { color: var(--primary); font-weight: 700; font-size: 1.1rem; margin: 16px 0; }
+    .order-close-btn {
+      background: linear-gradient(135deg, #ff6b00, #ff9500);
+      color: white; border: none; padding: 14px 36px;
+      border-radius: 12px; font-size: 1rem; font-weight: 700;
+      cursor: pointer; margin-top: 20px; transition: var(--transition);
+    }
+    .order-close-btn:hover { transform: translateY(-2px); }
+
+    /* TOAST */
+    .toast {
+      position: fixed; bottom: 80px; right: 24px;
+      background: var(--card-bg); border: 1px solid rgba(255,107,0,0.3);
+      color: var(--text); padding: 14px 20px;
+      border-radius: 12px; font-size: 0.9rem; font-weight: 600;
+      z-index: 99999; display: flex; align-items: center; gap: 10px;
+      transform: translateX(120%); transition: transform 0.4s cubic-bezier(0.4,0,0.2,1);
+      box-shadow: 0 10px 30px rgba(0,0,0,0.4); border-left: 3px solid var(--primary);
+    }
+    .toast.show { transform: translateX(0); }
+    .toast i { color: var(--primary); }
+    /* override card buy button to be button element */
+    .card-buy-btn { cursor: pointer; border: none; }
+    .overlay-buy { cursor: pointer; border: none; }
+  </style>
+</head>
+<body>
+
+  <!-- CART OVERLAY -->
+  <div class="cart-overlay" id="cartOverlay" onclick="closeCart()"></div>
+
+  <!-- CART SIDEBAR -->
+  <div class="cart-sidebar" id="cartSidebar">
+    <div class="cart-header">
+      <h3>Your <span>Order List</span></h3>
+      <button class="cart-close" onclick="closeCart()"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="cart-items" id="cartItems">
+      <div class="cart-empty"><i class="fas fa-car"></i><p>Your order list is empty.<br>Add a dream car!</p></div>
+    </div>
+    <div class="cart-footer">
+      <div class="cart-total"><span>Total Amount</span><span id="cartTotal">$0</span></div>
+      <button class="checkout-btn" onclick="placeOrder()"><i class="fas fa-check-circle"></i> Place Order</button>
+      <button class="clear-cart-btn" onclick="clearCart()"><i class="fas fa-trash"></i> Clear All</button>
+    </div>
+  </div>
+
+  <!-- ORDER MODAL -->
+  <div class="order-modal" id="orderModal">
+    <div class="order-box">
+      <span class="order-icon">🏎️</span>
+      <h2>Order Confirmed!</h2>
+      <p>Thank you for choosing <strong>FAST X</strong>. Our team will contact you shortly.</p>
+      <div class="order-ref" id="orderRef">Order #FX-0000</div>
+      <p style="font-size:0.85rem;color:#ff6b00">📞 +92-303-999-9992</p>
+      <button class="order-close-btn" onclick="closeOrderModal()">Continue Shopping</button>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast"><i class="fas fa-check-circle"></i><span id="toastMsg"></span></div>
+
+  <!-- NAVBAR -->
+  <header id="navbar">
+    <nav>
+      <div class="logo"><i class="fas fa-bolt"></i><span>FAST X</span></div>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="index.html"><i class="fas fa-home"></i> Home</a></li>
+        <li><a href="product.html" class="active"><i class="fas fa-car"></i> Products</a></li>
+        <li><a href="about-us.html"><i class="fas fa-users"></i> About Us</a></li>
+        <li><a href="contact.html"><i class="fas fa-envelope"></i> Contact</a></li>
+      </ul>
+      <div class="nav-right">
+        <button class="cart-btn" onclick="openCart()">
+          <i class="fas fa-shopping-cart"></i> Cart
+          <span class="cart-count" id="cartCount">0</span>
+        </button>
+        <a href="index.html" class="nav-cta">Back to Home</a>
+        <div class="hamburger" onclick="toggleMenu()"><span></span><span></span><span></span></div>
+      </div>
+    </nav>
+  </header>
+
+  <!-- PAGE HERO -->
+  <section id="page-hero">
+    <div class="page-hero-content">
+      <span class="section-badge">Our Fleet</span>
+      <h1>Premium <span class="highlight">Car Collection</span></h1>
+      <p>Discover our handpicked selection of world-class luxury vehicles</p>
+    </div>
+  </section>
+
+  <!-- FILTER BAR -->
+  <div class="filter-bar">
+    <button class="filter-btn active" onclick="filterCars('all', event)">All Cars</button>
+    <button class="filter-btn" onclick="filterCars('supercar', event)">🏎️ Supercars</button>
+    <button class="filter-btn" onclick="filterCars('luxury', event)">👑 Luxury</button>
+    <button class="filter-btn" onclick="filterCars('sport', event)">⚡ Sports</button>
+    <button class="filter-btn" onclick="filterCars('sedan', event)">🚗 Sedans</button>
+  </div>
+
+  <!-- PRODUCTS GRID -->
+  <section id="products">
+    <div class="products-grid" id="productsGrid">
+
+      <div class="product-card" data-category="supercar">
+        <div class="card-badge hot">🔥 Hot</div>
+        <div class="card-img">
+          <img src="https://www.topgear.com/sites/default/files/images/big-read/2024/10/de1dbf8ab50f8fa13d5b79e3eb58d6b5/New_Ferrari_Supercar_media_-4.jpg" alt="Ferrari F-80" loading="lazy">
+          <div class="card-overlay">
+            <button class="overlay-buy" onclick="addToCart('Ferrari F-80', 200000, this.closest('.product-card').querySelector('img').src)">🛒 Add to Cart</button>
+          </div>
+        </div>
+        <div class="card-body">
+          <h3>Ferrari F-80</h3>
+          <div class="card-specs">
+            <span><i class="fas fa-tachometer-alt"></i> 1200 HP</span>
+            <span><i class="fas fa-bolt"></i> Hybrid</span>
+            <span><i class="fas fa-flag-checkered"></i> 0-100 in 2.1s</span>
+          </div>
+          <p class="card-desc">The ultimate hybrid supercar combining extreme performance with futuristic technology.</p>
+          <div class="card-footer">
+            <span class="card-price">$200,000</span>
+            <button class="card-buy-btn" onclick="addToCart('Ferrari F-80', 200000, this.closest('.product-card').querySelector('img').src)"><i class="fas fa-cart-plus"></i> Add to Cart</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="product-card" data-category="supercar">
+        <div class="card-badge luxury">👑 Luxury</div>
+        <div class="card-img">
+          <img src="https://www.hdwallpapers.in/thumbs/2020/vf_engineering_lamborghini_huracan_performante_2020_4k-t2.jpg" alt="Lamborghini" loading="lazy">
+          <div class="card-overlay">
+            <button class="overlay-buy" onclick="addToCart('Lamborghini Huracan', 150000, this.closest('.product-card').querySelector('img').src)">🛒 Add to Cart</button>
+          </div>
+        </div>
+        <div class="card-body">
+          <h3>Lamborghini Huracan</h3>
+          <div class="card-specs">
+            <span><i class="fas fa-tachometer-alt"></i> 640 HP</span>
+            <span><i class="fas fa-gas-pump"></i> V10</span>
+            <span><i class="fas fa-flag-checkered"></i> 0-100 in 2.9s</span>
+          </div>
+          <p class="card-desc">A masterpiece of Italian engineering combining luxury with raw performance.</p>
+          <div class="card-footer">
+            <span class="card-price">$150,000</span>
+            <button class="card-buy-btn" onclick="addToCart('Lamborghini Huracan', 150000, this.closest('.product-card').querySelector('img').src)"><i class="fas fa-cart-plus"></i> Add to Cart</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="product-card" data-category="luxury">
+        <div class="card-badge elite">💎 Elite</div>
+        <div class="card-img">
+          <img src="https://bluesky.cdn.imgeng.in/cogstock-images/MJ72LLV_1.jpg?imgeng=/w_767/" alt="Rolls Royce" loading="lazy">
+          <div class="card-overlay">
+            <button class="overlay-buy" onclick="addToCart('Rolls Royce Phantom', 400000, this.closest('.product-card').querySelector('img').src)">🛒 Add to Cart</button>
+          </div>
+        </div>
+        <div class="card-body">
+          <h3>Rolls Royce Phantom</h3>
+          <div class="card-specs">
+            <span><i class="fas fa-tachometer-alt"></i> 563 HP</span>
+            <span><i class="fas fa-crown"></i> V12</span>
+            <span><i class="fas fa-star"></i> Ultra Luxury</span>
+          </div>
+          <p class="card-desc">The pinnacle of luxury motoring, crafted by hand for the discerning elite.</p>
+          <div class="card-footer">
+            <span class="card-price">$400,000</span>
+            <button class="card-buy-btn" onclick="addToCart('Rolls Royce Phantom', 400000, this.closest('.product-card').querySelector('img').src)"><i class="fas fa-cart-plus"></i> Add to Cart</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="product-card" data-category="supercar">
+        <div class="card-badge sport">⚡ Speed</div>
+        <div class="card-img">
+          <img src="https://www.motortrend.com/uploads/sites/5/2021/05/Bugatti-Chiron-Sport-110-Ans-Bugatti.jpg?w=768&width=768&q=75&format=webp" alt="Bugatti" loading="lazy">
+          <div class="card-overlay">
+            <button class="overlay-buy" onclick="addToCart('Bugatti Chiron Sport', 250000, this.closest('.product-card').querySelector('img').src)">🛒 Add to Cart</button>
+          </div>
+        </div>
+        <div class="card-body">
+          <h3>Bugatti Chiron Sport</h3>
+          <div class="card-specs">
+            <span><i class="fas fa-tachometer-alt"></i> 1500 HP</span>
+            <span><i class="fas fa-bolt"></i> W16</span>
+            <span><i class="fas fa-flag-checkered"></i> 0-100 in 2.4s</span>
+          </div>
+          <p class="card-desc">One of the fastest production cars ever built. A beast on every road.</p>
+          <div class="card-footer">
+            <span class="card-price">$250,000</span>
+            <button class="card-buy-btn" onclick="addToCart('Bugatti Chiron Sport', 250000, this.closest('.product-card').querySelector('img').src)"><i class="fas fa-cart-plus"></i> Add to Cart</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="product-card" data-category="sedan">
+        <div class="card-badge popular">🌟 Popular</div>
+        <div class="card-img">
+          <img src="https://wallpapercave.com/wp/wp4839112.jpg" alt="Toyota" loading="lazy">
+          <div class="card-overlay">
+            <button class="overlay-buy" onclick="addToCart('Toyota Corolla Grande X', 40000, this.closest('.product-card').querySelector('img').src)">🛒 Add to Cart</button>
+          </div>
+        </div>
+        <div class="card-body">
+          <h3>Toyota Corolla Grande X</h3>
+          <div class="card-specs">
+            <span><i class="fas fa-tachometer-alt"></i> 170 HP</span>
+            <span><i class="fas fa-gas-pump"></i> 1.8L</span>
+            <span><i class="fas fa-leaf"></i> Eco-Friendly</span>
+          </div>
+          <p class="card-desc">Reliable, efficient, and stylish. The perfect daily driver for Pakistani roads.</p>
+          <div class="card-footer">
+            <span class="card-price">$40,000</span>
+            <button class="card-buy-btn" onclick="addToCart('Toyota Corolla Grande X', 40000, this.closest('.product-card').querySelector('img').src)"><i class="fas fa-cart-plus"></i> Add to Cart</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="product-card" data-category="sport">
+        <div class="card-badge sport">🐆 Sport</div>
+        <div class="card-img">
+          <img src="https://media.ed.edmunds-media.com/jaguar/f-type/2024/oem/2024_jaguar_f-type_coupe_p575-r75_fq_oem_1_1280.jpg" alt="Jaguar" loading="lazy">
+          <div class="card-overlay">
+            <button class="overlay-buy" onclick="addToCart('Jaguar F-Type', 90000, this.closest('.product-card').querySelector('img').src)">🛒 Add to Cart</button>
+          </div>
+        </div>
+        <div class="card-body">
+          <h3>Jaguar F-Type</h3>
+          <div class="card-specs">
+            <span><i class="fas fa-tachometer-alt"></i> 575 HP</span>
+            <span><i class="fas fa-gas-pump"></i> V8</span>
+            <span><i class="fas fa-flag-checkered"></i> 0-100 in 3.5s</span>
+          </div>
+          <p class="card-desc">British elegance meets raw performance in this stunning sports coupe.</p>
+          <div class="card-footer">
+            <span class="card-price">$90,000</span>
+            <button class="card-buy-btn" onclick="addToCart('Jaguar F-Type', 90000, this.closest('.product-card').querySelector('img').src)"><i class="fas fa-cart-plus"></i> Add to Cart</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="product-card" data-category="sport">
+        <div class="card-badge hot">🐎 Iconic</div>
+        <div class="card-img">
+          <img src="https://activity-superstore-res.cloudinary.com/image/upload/f_auto/v1638874252/web/products/zfmb/zfmb01" alt="Mustang" loading="lazy">
+          <div class="card-overlay">
+            <button class="overlay-buy" onclick="addToCart('Ford Mustang GT', 80000, this.closest('.product-card').querySelector('img').src)">🛒 Add to Cart</button>
+          </div>
+        </div>
+        <div class="card-body">
+          <h3>Ford Mustang GT</h3>
+          <div class="card-specs">
+            <span><i class="fas fa-tachometer-alt"></i> 460 HP</span>
+            <span><i class="fas fa-gas-pump"></i> V8</span>
+            <span><i class="fas fa-flag-checkered"></i> 0-100 in 4.3s</span>
+          </div>
+          <p class="card-desc">An American legend. Powerful, muscular, and unmistakably iconic.</p>
+          <div class="card-footer">
+            <span class="card-price">$80,000</span>
+            <button class="card-buy-btn" onclick="addToCart('Ford Mustang GT', 80000, this.closest('.product-card').querySelector('img').src)"><i class="fas fa-cart-plus"></i> Add to Cart</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="product-card" data-category="sport">
+        <div class="card-badge sport">🎌 JDM</div>
+        <div class="card-img">
+          <img src="https://choosemycar.com/wp-content/uploads/2023/10/chris-g-FOk8yZboj5Y-unsplash-1.jpg" alt="Nissan GTR" loading="lazy">
+          <div class="card-overlay">
+            <button class="overlay-buy" onclick="addToCart('Nissan GTR', 120000, this.closest('.product-card').querySelector('img').src)">🛒 Add to Cart</button>
+          </div>
+        </div>
+        <div class="card-body">
+          <h3>Nissan GTR</h3>
+          <div class="card-specs">
+            <span><i class="fas fa-tachometer-alt"></i> 565 HP</span>
+            <span><i class="fas fa-cog"></i> Twin Turbo</span>
+            <span><i class="fas fa-flag-checkered"></i> 0-100 in 2.7s</span>
+          </div>
+          <p class="card-desc">Godzilla on wheels. The ultimate Japanese performance machine.</p>
+          <div class="card-footer">
+            <span class="card-price">$120,000</span>
+            <button class="card-buy-btn" onclick="addToCart('Nissan GTR', 120000, this.closest('.product-card').querySelector('img').src)"><i class="fas fa-cart-plus"></i> Add to Cart</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <footer>
+    <div class="footer-bottom"><p>© 2024 FAST X - All Rights Reserved</p></div>
+  </footer>
+
+  <button id="backToTop" onclick="window.scrollTo({top:0,behavior:'smooth'})"><i class="fas fa-arrow-up"></i></button>
+
+  <script>
+    let cart = [];
+
+    window.addEventListener('scroll', () => {
+      document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 50);
+      document.getElementById('backToTop').classList.toggle('show', window.scrollY > 300);
+    });
+    function toggleMenu() { document.getElementById('navLinks').classList.toggle('open'); }
+    function filterCars(cat, e) {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      if (e) e.target.classList.add('active');
+      document.querySelectorAll('.product-card').forEach(card => {
+        if (cat === 'all' || card.dataset.category === cat) {
+          card.style.display = 'block';
+          card.style.animation = 'fadeIn 0.4s ease';
+        } else { card.style.display = 'none'; }
+      });
+    }
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+    }, { threshold: 0.1 });
+    document.querySelectorAll('.product-card').forEach(el => observer.observe(el));
+
+    // Cart
+    function openCart() {
+      document.getElementById('cartSidebar').classList.add('open');
+      document.getElementById('cartOverlay').classList.add('open');
+    }
+    function closeCart() {
+      document.getElementById('cartSidebar').classList.remove('open');
+      document.getElementById('cartOverlay').classList.remove('open');
+    }
+    function addToCart(name, price, img) {
+      const existing = cart.find(i => i.name === name);
+      if (existing) existing.qty++;
+      else cart.push({ name, price, img, qty: 1 });
+      updateCartUI();
+      showToast('🚗 ' + name + ' added to cart!');
+      openCart();
+    }
+    function removeFromCart(name) { cart = cart.filter(i => i.name !== name); updateCartUI(); }
+    function changeQty(name, delta) {
+      const item = cart.find(i => i.name === name);
+      if (!item) return;
+      item.qty += delta;
+      if (item.qty <= 0) removeFromCart(name); else updateCartUI();
+    }
+    function clearCart() { cart = []; updateCartUI(); }
+    function updateCartUI() {
+      const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
+      const count = cart.reduce((s, i) => s + i.qty, 0);
+      document.getElementById('cartCount').textContent = count;
+      document.getElementById('cartTotal').textContent = '$' + total.toLocaleString();
+      const el = document.getElementById('cartItems');
+      if (cart.length === 0) {
+        el.innerHTML = '<div class="cart-empty"><i class="fas fa-car"></i><p>Your order list is empty.<br>Add a dream car!</p></div>';
+      } else {
+        el.innerHTML = cart.map(i => `
+          <div class="cart-item">
+            <img class="cart-item-img" src="${i.img}" alt="${i.name}" onerror="this.src='https://via.placeholder.com/80x60/1a1a1a/ff6b00?text=CAR'">
+            <div class="cart-item-info">
+              <h4>${i.name}</h4>
+              <div class="cart-item-price">$${i.price.toLocaleString()}</div>
+              <div class="cart-item-qty">
+                <button class="qty-btn" onclick="changeQty('${i.name}',-1)"><i class="fas fa-minus"></i></button>
+                <span class="qty-num">${i.qty}</span>
+                <button class="qty-btn" onclick="changeQty('${i.name}',1)"><i class="fas fa-plus"></i></button>
+              </div>
+            </div>
+            <button class="remove-item" onclick="removeFromCart('${i.name}')"><i class="fas fa-trash-alt"></i></button>
+          </div>`).join('');
+      }
+    }
+    function placeOrder() {
+      if (cart.length === 0) { showToast('Your cart is empty!'); return; }
+      const ref = 'FX-' + Math.floor(10000 + Math.random() * 90000);
+      document.getElementById('orderRef').textContent = 'Order #' + ref;
+      document.getElementById('orderModal').classList.add('show');
+      cart = []; updateCartUI(); closeCart();
+    }
+    function closeOrderModal() { document.getElementById('orderModal').classList.remove('show'); }
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 3000);
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contact Us - FAST X</title>
+  <link rel="stylesheet" href="style-contact.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    /* ===== MAP SECTION ===== */
+    .map-section {
+      max-width: 100%; padding: 0;
+      background: var(--dark2); border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+    .map-inner {
+      max-width: 1200px; margin: 0 auto; padding: 60px 30px;
+    }
+    .map-header { text-align: center; margin-bottom: 36px; }
+    .map-header h2 { font-size: clamp(1.6rem, 3vw, 2.2rem); font-weight: 900; margin: 14px 0 8px; }
+    .map-header p { color: var(--text-muted); }
+    .map-wrap {
+      border-radius: 20px; overflow: hidden;
+      border: 1px solid var(--border);
+      box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+      position: relative;
+    }
+    .map-wrap iframe {
+      width: 100%; height: 420px; display: block;
+      filter: invert(90%) hue-rotate(180deg) saturate(0.9);
+    }
+    .map-info-strip {
+      display: flex; gap: 20px; flex-wrap: wrap;
+      margin-top: 28px;
+    }
+    .map-info-card {
+      flex: 1; min-width: 200px;
+      background: var(--card-bg); border: 1px solid var(--border);
+      border-radius: 14px; padding: 20px;
+      display: flex; align-items: center; gap: 14px;
+      transition: var(--transition);
+    }
+    .map-info-card:hover { border-color: var(--primary); transform: translateY(-3px); }
+    .map-info-icon {
+      width: 44px; height: 44px; background: rgba(255,107,0,0.1);
+      border-radius: 10px; display: flex; align-items: center;
+      justify-content: center; color: var(--primary); font-size: 1.1rem; flex-shrink: 0;
+    }
+    .map-info-card h4 { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 2px; }
+    .map-info-card p { font-size: 0.9rem; font-weight: 600; }
+
+    /* ===== PUBLIC REVIEWS SECTION ===== */
+    .reviews-section {
+      max-width: 100%; padding: 70px 30px;
+      background: var(--dark3);
+    }
+    .reviews-inner { max-width: 1200px; margin: 0 auto; }
+    .reviews-header { text-align: center; margin-bottom: 40px; }
+    .reviews-header h2 { font-size: clamp(1.6rem, 3vw, 2.2rem); font-weight: 900; margin: 14px 0 8px; }
+    .reviews-header p { color: var(--text-muted); }
+    .reviews-summary {
+      display: flex; align-items: center; gap: 40px;
+      background: var(--card-bg); border: 1px solid var(--border);
+      border-radius: 20px; padding: 32px 36px; margin-bottom: 40px;
+      flex-wrap: wrap;
+    }
+    .rating-big { text-align: center; flex-shrink: 0; }
+    .rating-big .score {
+      font-size: 4.5rem; font-weight: 900; color: var(--primary);
+      line-height: 1;
+    }
+    .rating-big .out-of { color: var(--text-muted); font-size: 0.85rem; margin-top: 4px; }
+    .rating-big .stars-big { font-size: 1.3rem; margin: 8px 0; }
+    .rating-big .review-count { color: var(--text-muted); font-size: 0.8rem; }
+    .rating-bars { flex: 1; min-width: 200px; }
+    .bar-row {
+      display: flex; align-items: center; gap: 12px; margin-bottom: 10px;
+    }
+    .bar-label { font-size: 0.8rem; color: var(--text-muted); width: 40px; text-align: right; flex-shrink: 0; }
+    .bar-track { flex: 1; height: 8px; background: var(--dark3); border-radius: 4px; overflow: hidden; }
+    .bar-fill { height: 100%; background: linear-gradient(90deg, #ff6b00, #ff9500); border-radius: 4px; transition: width 1.2s ease; }
+    .bar-pct { font-size: 0.75rem; color: var(--text-muted); width: 32px; }
+
+    .reviews-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 20px;
+    }
+    .review-card {
+      background: var(--card-bg); border: 1px solid var(--border);
+      border-radius: 16px; padding: 24px; transition: var(--transition);
+    }
+    .review-card:hover { border-color: var(--primary); transform: translateY(-4px); }
+    .review-top { display: flex; align-items: flex-start; gap: 14px; margin-bottom: 14px; }
+    .reviewer-av {
+      width: 48px; height: 48px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 900; font-size: 1rem; flex-shrink: 0;
+    }
+    .reviewer-av.c1 { background: linear-gradient(135deg,#ff6b00,#ff9500); color: #000; }
+    .reviewer-av.c2 { background: linear-gradient(135deg,#6a0dad,#9b59b6); color: #fff; }
+    .reviewer-av.c3 { background: linear-gradient(135deg,#c0392b,#e74c3c); color: #fff; }
+    .reviewer-av.c4 { background: linear-gradient(135deg,#1abc9c,#2ecc71); color: #000; }
+    .reviewer-av.c5 { background: linear-gradient(135deg,#2980b9,#3498db); color: #fff; }
+    .reviewer-av.c6 { background: linear-gradient(135deg,#f39c12,#f1c40f); color: #000; }
+    .reviewer-info h4 { font-size: 0.95rem; font-weight: 700; margin-bottom: 2px; }
+    .reviewer-info .rev-loc { color: var(--text-muted); font-size: 0.78rem; }
+    .rev-stars { color: #f1c40f; font-size: 0.85rem; margin-left: auto; flex-shrink: 0; white-space: nowrap; }
+    .rev-car-tag {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(255,107,0,0.1); color: var(--primary);
+      padding: 4px 12px; border-radius: 50px; font-size: 0.75rem;
+      font-weight: 600; margin-bottom: 12px;
+    }
+    .review-text { color: var(--text-muted); font-size: 0.88rem; line-height: 1.7; font-style: italic; }
+    .rev-date { color: rgba(255,255,255,0.25); font-size: 0.75rem; margin-top: 12px; }
+
+    /* WRITE A REVIEW */
+    .write-review-section { max-width: 1200px; margin: 0 auto; padding: 0 30px 60px; }
+    .write-review-box {
+      background: var(--card-bg); border: 1px solid var(--border);
+      border-radius: 20px; padding: 36px;
+    }
+    .write-review-box h3 { font-size: 1.2rem; font-weight: 700; color: var(--primary); margin-bottom: 24px; }
+    .star-picker { display: flex; gap: 8px; margin-bottom: 20px; }
+    .star-pick {
+      font-size: 1.8rem; cursor: pointer; transition: transform 0.15s ease;
+      color: rgba(255,255,255,0.15); user-select: none;
+    }
+    .star-pick.active, .star-pick:hover { color: #f1c40f; transform: scale(1.2); }
+    .rev-form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+    .rev-form-group { display: flex; flex-direction: column; gap: 8px; }
+    .rev-form-group label { font-size: 0.82rem; font-weight: 600; color: var(--text-muted); }
+    .rev-form-group input, .rev-form-group textarea, .rev-form-group select {
+      background: var(--dark3); border: 1px solid var(--border);
+      color: var(--text); padding: 12px 16px; border-radius: 10px;
+      font-size: 0.9rem; outline: none; transition: var(--transition); font-family: inherit;
+    }
+    .rev-form-group input:focus, .rev-form-group textarea:focus, .rev-form-group select:focus {
+      border-color: var(--primary); box-shadow: 0 0 0 3px rgba(255,107,0,0.1);
+    }
+    .rev-form-group select option { background: var(--dark2); }
+    .submit-review-btn {
+      background: linear-gradient(135deg, #ff6b00, #ff9500);
+      color: white; border: none; padding: 14px 32px;
+      border-radius: 10px; font-size: 0.95rem; font-weight: 700;
+      cursor: pointer; display: flex; align-items: center; gap: 8px;
+      transition: var(--transition); margin-top: 8px;
+    }
+    .submit-review-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(255,107,0,0.4); }
+
+    /* Cart btn */
+    .cart-btn {
+      background: none; border: 1px solid var(--border);
+      color: var(--text); padding: 8px 14px; border-radius: 8px;
+      cursor: pointer; transition: var(--transition);
+      display: flex; align-items: center; gap: 6px;
+      font-size: 0.85rem; font-weight: 600; text-decoration: none;
+    }
+    .cart-btn:hover { border-color: var(--primary); color: var(--primary); }
+
+    @media(max-width:768px){
+      .reviews-summary{ flex-direction:column; }
+      .rev-form-row{ grid-template-columns:1fr; }
+      .map-wrap iframe{ height:280px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header id="navbar">
+    <nav>
+      <div class="logo"><i class="fas fa-bolt"></i><span>FAST X</span></div>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="index.html"><i class="fas fa-home"></i> Home</a></li>
+        <li><a href="product.html"><i class="fas fa-car"></i> Products</a></li>
+        <li><a href="about-us.html"><i class="fas fa-users"></i> About Us</a></li>
+        <li><a href="contact.html" class="active"><i class="fas fa-envelope"></i> Contact</a></li>
+      </ul>
+      <div class="nav-right">
+        <a href="index.html" class="cart-btn"><i class="fas fa-shopping-cart"></i> Cart</a>
+        <a href="product.html" class="nav-cta">Browse Cars</a>
+        <div class="hamburger" onclick="toggleMenu()"><span></span><span></span><span></span></div>
+      </div>
+    </nav>
+  </header>
+
+  <section id="page-hero">
+    <div class="page-hero-content">
+      <span class="section-badge">Get In Touch</span>
+      <h1>Contact <span class="highlight">FAST X</span></h1>
+      <p>We're here to help you find your dream car</p>
+    </div>
+  </section>
+
+  <section id="contact-section">
+    <div class="contact-grid">
+      <!-- INFO -->
+      <div class="contact-info">
+        <h2>Let's <span class="highlight">Talk</span></h2>
+        <p>Have questions? We'd love to hear from you. Send us a message and we'll respond within 24 hours.</p>
+        <div class="info-cards">
+          <div class="info-card"><div class="info-icon"><i class="fas fa-phone"></i></div><div><h4>Phone</h4><p>+92-303-999-9992</p></div></div>
+          <div class="info-card"><div class="info-icon"><i class="fas fa-envelope"></i></div><div><h4>Email</h4><p>info@fastx.pk</p></div></div>
+          <div class="info-card"><div class="info-icon"><i class="fas fa-map-marker-alt"></i></div><div><h4>Location</h4><p>Lahore, Pakistan</p></div></div>
+          <div class="info-card"><div class="info-icon"><i class="fas fa-clock"></i></div><div><h4>Hours</h4><p>Mon-Sat: 9AM - 8PM</p></div></div>
+        </div>
+        <div class="social-links">
+          <a href="#"><i class="fab fa-facebook"></i></a>
+          <a href="#"><i class="fab fa-instagram"></i></a>
+          <a href="#"><i class="fab fa-whatsapp"></i></a>
+          <a href="#"><i class="fab fa-youtube"></i></a>
+        </div>
+      </div>
+
+      <!-- FORM -->
+      <div class="contact-form-wrap">
+        <div class="contact-form">
+          <h3>Send a Message</h3>
+          <div class="form-row">
+            <div class="form-group">
+              <label><i class="fas fa-user"></i> Full Name</label>
+              <input type="text" id="cName" placeholder="Your full name" required>
+              <span class="err" id="nameErr"></span>
+            </div>
+            <div class="form-group">
+              <label><i class="fas fa-envelope"></i> Email</label>
+              <input type="email" id="cEmail" placeholder="Your email" required>
+              <span class="err" id="emailErr"></span>
+            </div>
+          </div>
+          <div class="form-group">
+            <label><i class="fas fa-phone"></i> Phone Number</label>
+            <input type="tel" id="cPhone" placeholder="+92-XXX-XXXXXXX">
+          </div>
+          <div class="form-group">
+            <label><i class="fas fa-tag"></i> Subject</label>
+            <select id="cSubject">
+              <option value="">Select a subject</option>
+              <option>Car Inquiry</option>
+              <option>Test Drive Request</option>
+              <option>Price Negotiation</option>
+              <option>After-Sales Support</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label><i class="fas fa-comment"></i> Message</label>
+            <textarea id="cMessage" rows="5" placeholder="Tell us how we can help you..." required></textarea>
+            <span class="err" id="msgErr"></span>
+          </div>
+          <button class="submit-btn" onclick="submitContact()"><i class="fas fa-paper-plane"></i> Send Message</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== MAP SECTION ===== -->
+  <div class="map-section">
+    <div class="map-inner">
+      <div class="map-header">
+        <span class="section-badge">Find Us</span>
+        <h2>Visit Our <span class="highlight">Showroom</span></h2>
+        <p>Come see our cars in person at our flagship location in Lahore</p>
+      </div>
+      <div class="map-wrap">
+        <iframe
+          src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d108875.47218860765!2d74.21715954490814!3d31.482670831562764!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x391904de4f6543e7%3A0x40a1eb8f40c6b8a8!2sLahore%2C%20Punjab%2C%20Pakistan!5e0!3m2!1sen!2s!4v1700000000000!5m2!1sen!2s"
+          allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
+          title="FAST X Showroom Location"></iframe>
+      </div>
+      <div class="map-info-strip">
+        <div class="map-info-card">
+          <div class="map-info-icon"><i class="fas fa-map-marker-alt"></i></div>
+          <div><h4>Address</h4><p>Lahore, Punjab, Pakistan</p></div>
+        </div>
+        <div class="map-info-card">
+          <div class="map-info-icon"><i class="fas fa-clock"></i></div>
+          <div><h4>Open Hours</h4><p>Mon – Sat: 9AM – 8PM</p></div>
+        </div>
+        <div class="map-info-card">
+          <div class="map-info-icon"><i class="fas fa-phone"></i></div>
+          <div><h4>Call Us</h4><p>+92-303-999-9992</p></div>
+        </div>
+        <div class="map-info-card">
+          <div class="map-info-icon"><i class="fas fa-car"></i></div>
+          <div><h4>Parking</h4><p>Free parking available</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== PUBLIC REVIEWS SECTION ===== -->
+  <div class="reviews-section">
+    <div class="reviews-inner">
+      <div class="reviews-header">
+        <span class="section-badge">Public Reviews</span>
+        <h2>What People Are <span class="highlight">Saying</span></h2>
+        <p>Real experiences from real FAST X customers</p>
+      </div>
+
+      <!-- RATING SUMMARY -->
+      <div class="reviews-summary">
+        <div class="rating-big">
+          <div class="score">4.9</div>
+          <div class="stars-big">⭐⭐⭐⭐⭐</div>
+          <div class="out-of">out of 5</div>
+          <div class="review-count">Based on 1,247 reviews</div>
+        </div>
+        <div class="rating-bars">
+          <div class="bar-row">
+            <span class="bar-label">5 ★</span>
+            <div class="bar-track"><div class="bar-fill" style="width:88%"></div></div>
+            <span class="bar-pct">88%</span>
+          </div>
+          <div class="bar-row">
+            <span class="bar-label">4 ★</span>
+            <div class="bar-track"><div class="bar-fill" style="width:8%"></div></div>
+            <span class="bar-pct">8%</span>
+          </div>
+          <div class="bar-row">
+            <span class="bar-label">3 ★</span>
+            <div class="bar-track"><div class="bar-fill" style="width:3%"></div></div>
+            <span class="bar-pct">3%</span>
+          </div>
+          <div class="bar-row">
+            <span class="bar-label">2 ★</span>
+            <div class="bar-track"><div class="bar-fill" style="width:1%"></div></div>
+            <span class="bar-pct">1%</span>
+          </div>
+          <div class="bar-row">
+            <span class="bar-label">1 ★</span>
+            <div class="bar-track"><div class="bar-fill" style="width:0%"></div></div>
+            <span class="bar-pct">0%</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- REVIEW CARDS -->
+      <div class="reviews-grid" id="reviewsGrid">
+        <div class="review-card">
+          <div class="review-top">
+            <div class="reviewer-av c1">AK</div>
+            <div class="reviewer-info">
+              <h4>Ahmed Khan</h4>
+              <div class="rev-loc"><i class="fas fa-map-marker-alt" style="font-size:0.7rem;color:#ff6b00"></i> Lahore</div>
+            </div>
+            <div class="rev-stars">⭐⭐⭐⭐⭐</div>
+          </div>
+          <div class="rev-car-tag"><i class="fas fa-car"></i> Ferrari F-80</div>
+          <div class="review-text">"Amazing experience! Got my dream Ferrari at the best price. The team was incredibly professional and the entire process was smooth. Highly recommended to anyone looking for luxury cars!"</div>
+          <div class="rev-date">November 2024</div>
+        </div>
+
+        <div class="review-card">
+          <div class="review-top">
+            <div class="reviewer-av c2">SA</div>
+            <div class="reviewer-info">
+              <h4>Sara Ali</h4>
+              <div class="rev-loc"><i class="fas fa-map-marker-alt" style="font-size:0.7rem;color:#ff6b00"></i> Karachi</div>
+            </div>
+            <div class="rev-stars">⭐⭐⭐⭐⭐</div>
+          </div>
+          <div class="rev-car-tag"><i class="fas fa-car"></i> Rolls Royce Phantom</div>
+          <div class="review-text">"Best car dealership in Pakistan. Transparent pricing and excellent after-sales service! No hidden charges, everything was exactly as promised. My Phantom is absolutely stunning."</div>
+          <div class="rev-date">October 2024</div>
+        </div>
+
+        <div class="review-card">
+          <div class="review-top">
+            <div class="reviewer-av c3">UM</div>
+            <div class="reviewer-info">
+              <h4>Usman Malik</h4>
+              <div class="rev-loc"><i class="fas fa-map-marker-alt" style="font-size:0.7rem;color:#ff6b00"></i> Islamabad</div>
+            </div>
+            <div class="rev-stars">⭐⭐⭐⭐⭐</div>
+          </div>
+          <div class="rev-car-tag"><i class="fas fa-car"></i> Lamborghini Huracan</div>
+          <div class="review-text">"Bought a Lamborghini here and couldn't be happier! The process was smooth, the team was knowledgeable and very helpful. FAST X is truly the number one luxury dealer in Pakistan."</div>
+          <div class="rev-date">September 2024</div>
+        </div>
+
+        <div class="review-card">
+          <div class="review-top">
+            <div class="reviewer-av c4">ZH</div>
+            <div class="reviewer-info">
+              <h4>Zara Hassan</h4>
+              <div class="rev-loc"><i class="fas fa-map-marker-alt" style="font-size:0.7rem;color:#ff6b00"></i> Rawalpindi</div>
+            </div>
+            <div class="rev-stars">⭐⭐⭐⭐⭐</div>
+          </div>
+          <div class="rev-car-tag"><i class="fas fa-car"></i> Jaguar F-Type</div>
+          <div class="review-text">"I was nervous buying a luxury car online but FAST X made it effortless. Video call inspection, full documentation, doorstep delivery. This is how car buying should feel in 2024!"</div>
+          <div class="rev-date">August 2024</div>
+        </div>
+
+        <div class="review-card">
+          <div class="review-top">
+            <div class="reviewer-av c5">RA</div>
+            <div class="reviewer-info">
+              <h4>Raza Anwar</h4>
+              <div class="rev-loc"><i class="fas fa-map-marker-alt" style="font-size:0.7rem;color:#ff6b00"></i> Lahore</div>
+            </div>
+            <div class="rev-stars">⭐⭐⭐⭐⭐</div>
+          </div>
+          <div class="rev-car-tag"><i class="fas fa-car"></i> Bugatti Chiron</div>
+          <div class="review-text">"5 stars isn't enough for FAST X. The showroom atmosphere, the staff expertise, the post-purchase support — everything is world-class. Proud owner of a Bugatti Chiron thanks to them."</div>
+          <div class="rev-date">July 2024</div>
+        </div>
+
+        <div class="review-card">
+          <div class="review-top">
+            <div class="reviewer-av c6">NB</div>
+            <div class="reviewer-info">
+              <h4>Nida Baig</h4>
+              <div class="rev-loc"><i class="fas fa-map-marker-alt" style="font-size:0.7rem;color:#ff6b00"></i> Multan</div>
+            </div>
+            <div class="rev-stars">⭐⭐⭐⭐⭐</div>
+          </div>
+          <div class="rev-car-tag"><i class="fas fa-car"></i> Ford Mustang GT</div>
+          <div class="review-text">"I drove 4 hours from Multan just to visit the FAST X showroom and it was absolutely worth it. The Mustang GT I picked is a dream. The team treated me like family throughout the whole process!"</div>
+          <div class="rev-date">June 2024</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- WRITE A REVIEW -->
+  <div style="background: var(--dark2); padding: 60px 30px; border-top: 1px solid var(--border);">
+    <div class="write-review-section">
+      <div class="reviews-header" style="margin-bottom:32px">
+        <span class="section-badge">Share Your Experience</span>
+        <h2>Write a <span class="highlight">Review</span></h2>
+        <p>Your feedback helps us improve and helps others make informed decisions</p>
+      </div>
+      <div class="write-review-box">
+        <h3><i class="fas fa-pen"></i> Your Review</h3>
+        <div style="margin-bottom:20px">
+          <p style="font-size:0.82rem;color:var(--text-muted);margin-bottom:10px;font-weight:600;">YOUR RATING</p>
+          <div class="star-picker" id="starPicker">
+            <span class="star-pick" onclick="setRating(1)">★</span>
+            <span class="star-pick" onclick="setRating(2)">★</span>
+            <span class="star-pick" onclick="setRating(3)">★</span>
+            <span class="star-pick" onclick="setRating(4)">★</span>
+            <span class="star-pick" onclick="setRating(5)">★</span>
+          </div>
+        </div>
+        <div class="rev-form-row">
+          <div class="rev-form-group">
+            <label>Full Name</label>
+            <input type="text" id="revName" placeholder="Your name">
+          </div>
+          <div class="rev-form-group">
+            <label>City</label>
+            <input type="text" id="revCity" placeholder="Your city">
+          </div>
+        </div>
+        <div class="rev-form-group" style="margin-bottom:16px">
+          <label>Car Purchased</label>
+          <select id="revCar">
+            <option value="">Select a car</option>
+            <option>Ferrari F-80</option>
+            <option>Lamborghini Huracan</option>
+            <option>Rolls Royce Phantom</option>
+            <option>Bugatti Chiron Sport</option>
+            <option>Toyota Corolla Grande X</option>
+            <option>Jaguar F-Type</option>
+            <option>Ford Mustang GT</option>
+            <option>Nissan GTR</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div class="rev-form-group" style="margin-bottom:16px">
+          <label>Your Review</label>
+          <textarea id="revText" rows="4" placeholder="Share your experience with FAST X..."></textarea>
+        </div>
+        <button class="submit-review-btn" onclick="submitReview()">
+          <i class="fas fa-paper-plane"></i> Submit Review
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SUCCESS MODAL -->
+  <div id="successModal" class="modal">
+    <div class="modal-box">
+      <div class="modal-icon">✅</div>
+      <h2>Message Sent!</h2>
+      <p>Thank you for reaching out. Our team will contact you within 24 hours.</p>
+      <p style="margin-top:8px;color:#ff6b00;font-weight:700">📞 For urgent inquiries: +92-303-999-9992</p>
+      <button onclick="closeModal()">Close</button>
+    </div>
+  </div>
+
+  <!-- REVIEW SUCCESS MODAL -->
+  <div id="reviewModal" class="modal">
+    <div class="modal-box">
+      <div class="modal-icon">🌟</div>
+      <h2>Review Submitted!</h2>
+      <p>Thank you for sharing your experience with FAST X!</p>
+      <p style="margin-top:8px;color:#ff6b00;font-weight:700">Your review helps our community.</p>
+      <button onclick="closeReviewModal()">Close</button>
+    </div>
+  </div>
+
+  <footer>
+    <div class="footer-bottom"><p>© 2024 FAST X - All Rights Reserved</p></div>
+  </footer>
+
+  <script>
+    window.addEventListener('scroll', () => {
+      document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 50);
+    });
+    function toggleMenu() { document.getElementById('navLinks').classList.toggle('open'); }
+
+    // Contact form
+    function submitContact() {
+      let valid = true;
+      const name = document.getElementById('cName').value.trim();
+      const email = document.getElementById('cEmail').value.trim();
+      const msg = document.getElementById('cMessage').value.trim();
+      ['nameErr','emailErr','msgErr'].forEach(id => document.getElementById(id).textContent = '');
+      if (!name) { document.getElementById('nameErr').textContent = 'Name is required'; valid = false; }
+      if (!email || !/\S+@\S+\.\S+/.test(email)) { document.getElementById('emailErr').textContent = 'Valid email required'; valid = false; }
+      if (!msg) { document.getElementById('msgErr').textContent = 'Message is required'; valid = false; }
+      if (valid) document.getElementById('successModal').style.display = 'flex';
+    }
+    function closeModal() {
+      document.getElementById('successModal').style.display = 'none';
+      ['cName','cEmail','cPhone','cSubject','cMessage'].forEach(id => document.getElementById(id).value = '');
+    }
+
+    // Star rating
+    let selectedRating = 0;
+    function setRating(n) {
+      selectedRating = n;
+      document.querySelectorAll('.star-pick').forEach((s, i) => {
+        s.classList.toggle('active', i < n);
+      });
+    }
+
+    // Submit review and add to grid
+    function submitReview() {
+      const name = document.getElementById('revName').value.trim();
+      const city = document.getElementById('revCity').value.trim();
+      const car = document.getElementById('revCar').value;
+      const text = document.getElementById('revText').value.trim();
+      if (!name || !text || !selectedRating) { alert('Please fill in all fields and select a rating.'); return; }
+      const colors = ['c1','c2','c3','c4','c5','c6'];
+      const color = colors[Math.floor(Math.random() * colors.length)];
+      const initials = name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0,2);
+      const stars = '⭐'.repeat(selectedRating);
+      const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+      const now = new Date();
+      const date = months[now.getMonth()] + ' ' + now.getFullYear();
+      const card = document.createElement('div');
+      card.className = 'review-card';
+      card.style.animation = 'slideIn 0.4s ease';
+      card.innerHTML = `
+        <div class="review-top">
+          <div class="reviewer-av ${color}">${initials}</div>
+          <div class="reviewer-info">
+            <h4>${name}</h4>
+            <div class="rev-loc"><i class="fas fa-map-marker-alt" style="font-size:0.7rem;color:#ff6b00"></i> ${city || 'Pakistan'}</div>
+          </div>
+          <div class="rev-stars">${stars}</div>
+        </div>
+        ${car ? `<div class="rev-car-tag"><i class="fas fa-car"></i> ${car}</div>` : ''}
+        <div class="review-text">"${text}"</div>
+        <div class="rev-date">${date}</div>`;
+      document.getElementById('reviewsGrid').prepend(card);
+      document.getElementById('reviewModal').style.display = 'flex';
+      document.getElementById('revName').value = '';
+      document.getElementById('revCity').value = '';
+      document.getElementById('revCar').value = '';
+      document.getElementById('revText').value = '';
+      selectedRating = 0;
+      document.querySelectorAll('.star-pick').forEach(s => s.classList.remove('active'));
+    }
+    function closeReviewModal() { document.getElementById('reviewModal').style.display = 'none'; }
+  </script>
+</body>
+</html>
